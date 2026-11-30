@@ -1,0 +1,22 @@
+html { font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+
+.item-thumb { height: 180px; width: 100%; object-fit: cover; }
+.item-placeholder { background: #e9ecef; }
+.item-card { transition: transform .15s ease, box-shadow .15s ease; }
+.item-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important; }
+
+.hero {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 60%, #084298 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+.stat-card .display-6 { font-weight: 600; }
+.detail-photo { max-height: 420px; width: 100%; object-fit: contain; background: #e9ecef; border-radius: .5rem; }
+.proof-photo { max-height: 360px; max-width: 100%; border-radius: .5rem; }
+.timeline { list-style: none; padding-left: 0; }
+.timeline li { position: relative; padding-left: 1.75rem; padding-bottom: 1rem; }
+.timeline li::before { content: ""; position: absolute; left: .45rem; top: 1.2rem; bottom: 0; width: 2px; background: #dee2e6; }
+.timeline li:last-child::before { display: none; }
+.timeline .bi { position: absolute; left: 0; top: 0; }
+.notif-unread { background: #eef4ff; }

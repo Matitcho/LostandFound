@@ -1,0 +1,89 @@
+@model UserDashboardViewModel
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">My reports</div><div class="display-6">@Model.TotalReports</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Awaiting review</div><div class="display-6 text-warning">@Model.PendingReports</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Pending claims</div><div class="display-6 text-info">@Model.PendingClaims</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Resolved (claimed)</div><div class="display-6 text-success">@(Model.ClaimedReports + Model.ApprovedClaims)</div></div></div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-danger" asp-controller="Items" asp-action="ReportLost"><i class="bi bi-exclamation-circle"></i> Report lost item</a>
+    <a class="btn btn-info text-dark" asp-controller="Items" asp-action="ReportFound"><i class="bi bi-box-seam"></i> Report found item</a>
+    <a class="btn btn-outline-primary" asp-controller="Items" asp-action="Index"><i class="bi bi-search"></i> Search items</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong>My recent reports</strong>
+                <a asp-controller="Items" asp-action="MyReports" class="small">View all</a>
+            </div>
+            @if (Model.MyRecentReports.Any())
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var i in Model.MyRecentReports)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <a asp-controller="Items" asp-action="Details" asp-route-id="@i.Id">@i.Name</a>
+                                <div class="small text-muted">@i.ReportType &middot; @i.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</div>
+                            </div>
+                            <span class="badge @UiHelper.Badge(i.Status)">@UiHelper.Label(i.Status)</span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="card-body text-muted">You have not submitted any reports yet.</div>
+            }
+        </div>
+
+        <h2 class="h5">Found items you may recognise</h2>
+        @if (Model.RecentFound.Any())
+        {
+            <div class="row g-3">
+                @foreach (var i in Model.RecentFound.Take(4))
+                {
+                    <div class="col-sm-6"><partial name="_ItemCard" model="i" /></div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">No found items are listed right now.</p>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong>Notifications</strong>
+                <a asp-controller="Notifications" asp-action="Index" class="small">View all</a>
+            </div>
+            @if (Model.Notifications.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var n in Model.Notifications)
+                    {
+                        <a asp-controller="Notifications" asp-action="Open" asp-route-id="@n.Id"
+                           class="list-group-item list-group-item-action @(n.IsRead ? "" : "notif-unread")">
+                            <div class="small">@n.Message</div>
+                            <div class="small text-muted">@UiHelper.When(n.CreatedAt)</div>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="card-body text-muted">No notifications yet.</div>
+            }
+        </div>
+    </div>
+</div>

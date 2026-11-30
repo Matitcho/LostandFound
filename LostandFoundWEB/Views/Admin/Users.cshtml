@@ -1,0 +1,60 @@
+@model AdminUserListViewModel
+@{ ViewData["Title"] = "User Management"; }
+
+<h1 class="h3 mb-3">User management</h1>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6"><label class="form-label">Search</label>
+            <input name="Query" value="@Model.Query" class="form-control" placeholder="Name, email or ID" /></div>
+        <div class="col-md-4"><label class="form-label">Role</label>
+            <select name="Role" class="form-select">
+                <option value="">All</option>
+                @foreach (var r in AppRoles.All)
+                {
+                    <option value="@r" selected="@(Model.Role == r)">@r</option>
+                }
+            </select></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Name</th><th>ID</th><th>Email</th><th>Role</th><th>Reports</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr>
+                    <td>@u.FullName</td>
+                    <td>@u.SchoolId</td>
+                    <td>@u.Email</td>
+                    <td>
+                        <form asp-action="ChangeRole" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                                @foreach (var r in AppRoles.All)
+                                {
+                                    <option value="@r" selected="@(u.Role == r)">@r</option>
+                                }
+                            </select>
+                        </form>
+                    </td>
+                    <td>@u.ReportCount</td>
+                    <td>@if (u.IsActive) { <span class="badge bg-success">Active</span> } else { <span class="badge bg-secondary">Deactivated</span> }</td>
+                    <td class="text-end">
+                        <form asp-action="ToggleUser" method="post" class="d-inline"
+                              data-confirm="@(u.IsActive ? "Deactivate" : "Activate") this account?">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <button class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                @(u.IsActive ? "Deactivate" : "Activate")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Users.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

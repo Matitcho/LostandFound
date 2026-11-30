@@ -1,0 +1,45 @@
+@model ClaimFormViewModel
+@{ ViewData["Title"] = "Claim item"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Request to claim</h1>
+                <div class="d-flex align-items-center mb-4">
+                    @if (!string.IsNullOrEmpty(Model.ItemPhoto))
+                    {
+                        <img src="@Url.Content("~" + Model.ItemPhoto)" class="rounded me-3" style="width:80px;height:80px;object-fit:cover" alt="" />
+                    }
+                    <div>
+                        <div class="fw-semibold">@Model.ItemName</div>
+                        <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId" class="small">View item details</a>
+                    </div>
+                </div>
+
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="ItemId" />
+
+                    <div class="mb-3">
+                        <label asp-for="ProofDescription" class="form-label"></label>
+                        <textarea asp-for="ProofDescription" rows="5" class="form-control"
+                                  placeholder="Describe details only the owner would know: contents, serial number, marks, when and where you lost it..."></textarea>
+                        <span asp-validation-for="ProofDescription" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ProofPhoto" class="form-label"></label>
+                        <input asp-for="ProofPhoto" type="file" accept="image/*" class="form-control" data-preview="#proofPreview" />
+                        <span asp-validation-for="ProofPhoto" class="text-danger"></span>
+                        <div class="form-text">For example a photo of you with the item, a receipt, or a screenshot. Only administrators can see it.</div>
+                        <img id="proofPreview" class="d-none mt-2 rounded" style="max-height:200px" alt="Preview" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit claim</button>
+                    <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

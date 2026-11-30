@@ -1,0 +1,25 @@
+@model Item
+<div class="card h-100 shadow-sm item-card">
+    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+    {
+        <img src="@Url.Content("~" + Model.PhotoPath)" class="card-img-top item-thumb" alt="@Model.Name" />
+    }
+    else
+    {
+        <div class="item-thumb item-placeholder d-flex align-items-center justify-content-center">
+            <i class="bi bi-image fs-1 text-muted"></i>
+        </div>
+    }
+    <div class="card-body d-flex flex-column">
+        <div class="mb-2">
+            <span class="badge @UiHelper.TypeBadge(Model.ReportType)">@Model.ReportType</span>
+            <span class="badge @UiHelper.Badge(Model.Status)">@UiHelper.Label(Model.Status)</span>
+        </div>
+        <h5 class="card-title mb-1">@Model.Name</h5>
+        <div class="text-muted small mb-2">@Model.Category?.Name</div>
+        <div class="small"><i class="bi bi-geo-alt"></i> @Model.Location</div>
+        <div class="small mb-3"><i class="bi bi-calendar-event"></i> @Model.DateOccurred.ToString("MMM d, yyyy")</div>
+        <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.Id"
+           class="btn btn-outline-primary btn-sm mt-auto">View details</a>
+    </div>
+</div>

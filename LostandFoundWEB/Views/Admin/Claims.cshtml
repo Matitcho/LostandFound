@@ -1,0 +1,37 @@
+@model AdminClaimListViewModel
+@{ ViewData["Title"] = "Claim Requests"; }
+
+<h1 class="h3 mb-3">Claim requests</h1>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.Status == null ? "active" : "")" asp-action="Claims">All</a></li>
+    @foreach (var s in Enum.GetValues<ClaimStatus>())
+    {
+        <li class="nav-item"><a class="nav-link @(Model.Status == s ? "active" : "")" asp-action="Claims" asp-route-status="@s">@s</a></li>
+    }
+</ul>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Item</th><th>Claimant</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var c in Model.Claims)
+            {
+                <tr>
+                    <td>@c.Item?.Name</td>
+                    <td>@c.Claimant?.FullName <span class="small text-muted">(@c.Claimant?.SchoolId)</span></td>
+                    <td>@UiHelper.When(c.CreatedAt)</td>
+                    <td><span class="badge @UiHelper.Badge(c.Status)">@c.Status</span></td>
+                    <td class="text-end">
+                        <a asp-action="ClaimDetails" asp-route-id="@c.Id"
+                           class="btn btn-sm @(c.Status == ClaimStatus.Pending ? "btn-warning" : "btn-outline-secondary")">
+                            @(c.Status == ClaimStatus.Pending ? "Review" : "View")</a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Claims.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No claims found.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

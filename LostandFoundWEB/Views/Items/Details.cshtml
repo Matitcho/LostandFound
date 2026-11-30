@@ -1,0 +1,141 @@
+@model ItemDetailsViewModel
+@{
+    var item = Model.Item;
+    ViewData["Title"] = item.Name;
+}
+
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a asp-action="Index">Browse items</a></li>
+    <li class="breadcrumb-item active">@item.Name</li>
+</ol></nav>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(item.PhotoPath))
+                {
+                    <img src="@Url.Content("~" + item.PhotoPath)" class="detail-photo mb-3" alt="@item.Name" />
+                }
+                <div class="mb-2">
+                    <span class="badge @UiHelper.TypeBadge(item.ReportType)">@item.ReportType</span>
+                    <span class="badge @UiHelper.Badge(item.Status)">@UiHelper.Label(item.Status)</span>
+                </div>
+                <h1 class="h3">@item.Name</h1>
+                <p style="white-space:pre-line">@item.Description</p>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">@item.Category?.Name</dd>
+                    <dt class="col-sm-4">@(item.ReportType == ReportType.Lost ? "Lost at" : "Found at")</dt><dd class="col-sm-8">@item.Location</dd>
+                    <dt class="col-sm-4">Date</dt><dd class="col-sm-8">@item.DateOccurred.ToString("dddd, MMM d, yyyy")</dd>
+                    @if (item.ReportType == ReportType.Found && !string.IsNullOrWhiteSpace(item.StorageLocation))
+                    {
+                        <dt class="col-sm-4">Currently kept at</dt><dd class="col-sm-8">@item.StorageLocation</dd>
+                    }
+                    @if (Model.IsAdmin)
+                    {
+                        <dt class="col-sm-4">Reported by</dt>
+                        <dd class="col-sm-8">@item.ReportedBy?.FullName (@item.ReportedBy?.SchoolId) &middot; @item.ReportedBy?.Email</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white"><strong>Status tracking</strong></div>
+            <div class="card-body">
+                <ul class="timeline mb-0">
+                    <li><i class="bi bi-check-circle-fill text-success"></i>
+                        <strong>Submitted</strong><div class="small text-muted">@UiHelper.When(item.CreatedAt)</div></li>
+
+                    @if (item.Status == ItemStatus.PendingReview)
+                    {
+                        <li><i class="bi bi-hourglass-split text-warning"></i><strong>Awaiting administrator review</strong></li>
+                    }
+                    else if (item.Status == ItemStatus.Rejected)
+                    {
+                        <li><i class="bi bi-x-circle-fill text-danger"></i><strong>Rejected</strong>
+                            <div class="small text-muted">@(item.ReviewedAt.HasValue ? UiHelper.When(item.ReviewedAt.Value) : "")</div></li>
+                    }
+                    else
+                    {
+                        <li><i class="bi bi-check-circle-fill text-success"></i><strong>Approved &amp; published</strong>
+                            <div class="small text-muted">@(item.ReviewedAt.HasValue ? UiHelper.When(item.ReviewedAt.Value) : "")</div></li>
+                        @if (item.Status == ItemStatus.Claimed)
+                        {
+                            <li><i class="bi bi-check-circle-fill text-primary"></i><strong>Claimed by owner</strong></li>
+                        }
+                        else
+                        {
+                            <li><i class="bi bi-circle text-muted"></i><span class="text-muted">Waiting to be claimed</span></li>
+                        }
+                    }
+                </ul>
+                @if ((Model.IsOwner || Model.IsAdmin) && !string.IsNullOrWhiteSpace(item.AdminRemarks))
+                {
+                    <div class="alert alert-secondary mt-3 mb-0 small"><strong>Admin remarks:</strong> @item.AdminRemarks</div>
+                }
+            </div>
+        </div>
+
+        @if (Model.CanClaim)
+        {
+            <div class="card border-primary shadow-sm mb-3"><div class="card-body">
+                <h5>Is this yours?</h5>
+                <p class="small text-muted">Submit a claim with proof of ownership. An administrator will verify it.</p>
+                <a asp-controller="Claims" asp-action="Create" asp-route-itemId="@item.Id" class="btn btn-primary w-100">Request to claim</a>
+            </div></div>
+        }
+        else if (Model.MyClaim != null)
+        {
+            <div class="card shadow-sm mb-3"><div class="card-body">
+                <h6>Your claim</h6>
+                <span class="badge @UiHelper.Badge(Model.MyClaim.Status)">@Model.MyClaim.Status</span>
+                @if (!string.IsNullOrWhiteSpace(Model.MyClaim.AdminRemarks))
+                {
+                    <div class="small text-muted mt-2">@Model.MyClaim.AdminRemarks</div>
+                }
+                <div class="mt-2"><a asp-controller="Claims" asp-action="MyClaims" class="small">Go to My Claims</a></div>
+            </div></div>
+        }
+
+        @if (Model.IsAdmin)
+        {
+            @if (item.Status == ItemStatus.PendingReview)
+            {
+                <div class="card border-warning shadow-sm mb-3"><div class="card-body">
+                    <h5>Review this report</h5>
+                    <form asp-controller="Admin" asp-action="ReviewItem" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <textarea name="remarks" rows="3" class="form-control mb-2" maxlength="500"
+                                  placeholder="Remarks (required when rejecting)"></textarea>
+                        <button name="approve" value="true" class="btn btn-success">Approve</button>
+                        <button name="approve" value="false" class="btn btn-outline-danger">Reject</button>
+                    </form>
+                </div></div>
+            }
+
+            @if (Model.AllClaims.Any())
+            {
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-white"><strong>Claims for this item</strong></div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var c in Model.AllClaims)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <a asp-controller="Admin" asp-action="ClaimDetails" asp-route-id="@c.Id">@c.Claimant?.FullName</a>
+                                <span class="badge @UiHelper.Badge(c.Status)">@c.Status</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-controller="Admin" asp-action="DeleteItem" asp-route-id="@item.Id" method="post"
+                  data-confirm="Permanently delete this item and its claims?">
+                <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete item</button>
+            </form>
+        }
+    </div>
+</div>

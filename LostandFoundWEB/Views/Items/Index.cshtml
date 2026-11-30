@@ -1,0 +1,82 @@
+@model ItemSearchViewModel
+@{
+    ViewData["Title"] = "Browse Items";
+    var pager = new PagerViewModel(Model.Page, Model.TotalPages, p => Url.Action("Index", new
+    {
+        Model.Query,
+        Model.CategoryId,
+        Model.Location,
+        DateFrom = Model.DateFrom?.ToString("yyyy-MM-dd"),
+        DateTo = Model.DateTo?.ToString("yyyy-MM-dd"),
+        Model.ReportType,
+        Model.Status,
+        page = p
+    }));
+}
+
+<h1 class="h3 mb-3">Browse lost &amp; found items</h1>
+
+<form method="get" class="card card-body shadow-sm mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Item name</label>
+            <input name="Query" value="@Model.Query" class="form-control" placeholder="e.g. blue umbrella" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Category</label>
+            <select name="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="">All categories</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Location</label>
+            <input name="Location" value="@Model.Location" class="form-control" placeholder="e.g. Library, Gym" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date from</label>
+            <input type="date" name="DateFrom" value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date to</label>
+            <input type="date" name="DateTo" value="@(Model.DateTo?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Type</label>
+            <select name="ReportType" class="form-select">
+                <option value="">Lost &amp; found</option>
+                <option value="Lost" selected="@(Model.ReportType == ReportType.Lost)">Lost</option>
+                <option value="Found" selected="@(Model.ReportType == ReportType.Found)">Found</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                <option value="">Any</option>
+                <option value="Approved" selected="@(Model.Status == ItemStatus.Approved)">Active</option>
+                <option value="Claimed" selected="@(Model.Status == ItemStatus.Claimed)">Claimed</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<p class="text-muted">@Model.TotalCount item(s) found</p>
+
+@if (Model.Results.Any())
+{
+    <div class="row g-3 mb-4">
+        @foreach (var item in Model.Results)
+        {
+            <div class="col-sm-6 col-lg-4"><partial name="_ItemCard" model="item" /></div>
+        }
+    </div>
+    <partial name="_Pager" model="pager" />
+}
+else
+{
+    <div class="alert alert-info">No items match your search. Try fewer filters, or
+        <a asp-action="ReportLost">report your lost item</a>.</div>
+}

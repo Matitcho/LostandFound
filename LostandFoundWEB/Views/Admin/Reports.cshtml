@@ -1,0 +1,67 @@
+@model ReportFilterViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var from = Model.From?.ToString("yyyy-MM-dd");
+    var to = Model.To?.ToString("yyyy-MM-dd");
+}
+
+<h1 class="h3 mb-3">Reports &amp; exports</h1>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label">From</label>
+            <input type="date" name="From" value="@from" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">To</label>
+            <input type="date" name="To" value="@to" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label">Type</label>
+            <select name="Type" class="form-select">
+                <option value="">All</option>
+                <option value="Lost" selected="@(Model.Type == ReportType.Lost)">Lost</option>
+                <option value="Found" selected="@(Model.Type == ReportType.Found)">Found</option>
+            </select></div>
+        <div class="col-md-2"><label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                <option value="">All</option>
+                @foreach (var s in Enum.GetValues<ItemStatus>())
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@UiHelper.Label(s)</option>
+                }
+            </select></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Apply</button></div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3 text-center">
+    <div class="col-6 col-lg"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Reports</div><div class="h2 mb-0">@Model.TotalItems</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Lost</div><div class="h2 mb-0">@Model.LostCount</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Found</div><div class="h2 mb-0">@Model.FoundCount</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Claimed</div><div class="h2 mb-0">@Model.ClaimedCount</div></div></div></div>
+    <div class="col-12 col-lg"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Claim requests</div><div class="h2 mb-0">@Model.ClaimCount</div></div></div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-success" asp-action="ExportItems" asp-route-From="@from" asp-route-To="@to"
+       asp-route-Type="@Model.Type" asp-route-Status="@Model.Status"><i class="bi bi-file-earmark-spreadsheet"></i> Download items (CSV)</a>
+    <a class="btn btn-success" asp-action="ExportClaims" asp-route-From="@from" asp-route-To="@to"><i class="bi bi-file-earmark-spreadsheet"></i> Download claims (CSV)</a>
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">Latest matching reports (showing up to 100; the CSV contains all)</div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Item</th><th>Type</th><th>Category</th><th>Location</th><th>Reporter</th><th>Submitted</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td>@i.Name</td><td>@i.ReportType</td><td>@i.Category?.Name</td><td>@i.Location</td>
+                    <td>@i.ReportedBy?.FullName</td><td>@i.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                    <td>@UiHelper.Label(i.Status)</td>
+                </tr>
+            }
+            @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted py-3">No data for this filter.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

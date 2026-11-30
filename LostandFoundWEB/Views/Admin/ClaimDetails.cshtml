@@ -1,0 +1,73 @@
+@model ClaimRequest
+@{ ViewData["Title"] = "Claim details"; }
+
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a asp-action="Claims">Claim requests</a></li>
+    <li class="breadcrumb-item active">Claim #@Model.Id</li>
+</ol></nav>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong>Item</strong></div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.Item?.PhotoPath))
+                {
+                    <img src="@Url.Content("~" + Model.Item!.PhotoPath)" class="detail-photo mb-3" alt="" />
+                }
+                <h5>@Model.Item?.Name <span class="badge @UiHelper.Badge(Model.Item!.Status)">@UiHelper.Label(Model.Item.Status)</span></h5>
+                <p style="white-space:pre-line">@Model.Item.Description</p>
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">@Model.Item.Category?.Name</dd>
+                    <dt class="col-sm-4">Found at</dt><dd class="col-sm-8">@Model.Item.Location</dd>
+                    <dt class="col-sm-4">Date</dt><dd class="col-sm-8">@Model.Item.DateOccurred.ToString("MMM d, yyyy")</dd>
+                    <dt class="col-sm-4">Kept at</dt><dd class="col-sm-8">@(Model.Item.StorageLocation ?? "-")</dd>
+                    <dt class="col-sm-4">Finder</dt><dd class="col-sm-8">@Model.Item.ReportedBy?.FullName</dd>
+                </dl>
+                <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId" class="small">Open item page</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong>Claimant &amp; proof</strong>
+                <span class="badge @UiHelper.Badge(Model.Status)">@Model.Status</span>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>@Model.Claimant?.FullName</strong></p>
+                <p class="small text-muted">ID: @Model.Claimant?.SchoolId &middot; @Model.Claimant?.Email &middot; @Model.Claimant?.Department</p>
+                <h6>Proof of ownership</h6>
+                <p style="white-space:pre-line">@Model.ProofDescription</p>
+                @if (!string.IsNullOrEmpty(Model.ProofPhotoPath))
+                {
+                    <a asp-controller="Claims" asp-action="Proof" asp-route-id="@Model.Id" target="_blank">
+                        <img src="@Url.Action("Proof", "Claims", new { id = Model.Id })" class="proof-photo" alt="Proof photo" />
+                    </a>
+                }
+                else { <p class="text-muted small">No proof photo attached.</p> }
+                <div class="small text-muted mt-2">Submitted @UiHelper.When(Model.CreatedAt)</div>
+            </div>
+        </div>
+
+        @if (Model.Status == ClaimStatus.Pending)
+        {
+            <div class="card border-warning shadow-sm"><div class="card-body">
+                <h5>Decision</h5>
+                <form asp-action="ReviewClaim" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <textarea name="remarks" rows="3" maxlength="500" class="form-control mb-2"
+                              placeholder="Remarks (required when rejecting)"></textarea>
+                    <button name="approve" value="true" class="btn btn-success"
+                            onclick="return confirm('Approve this claim? The item will be marked as claimed.')">Approve claim</button>
+                    <button name="approve" value="false" class="btn btn-outline-danger">Reject</button>
+                </form>
+            </div></div>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.AdminRemarks))
+        {
+            <div class="alert alert-secondary"><strong>Remarks:</strong> @Model.AdminRemarks</div>
+        }
+    </div>
+</div>

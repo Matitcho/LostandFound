@@ -1,0 +1,31 @@
+@model List<Notification>
+@{ ViewData["Title"] = "Notifications"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Notifications</h1>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button class="btn btn-outline-primary btn-sm">Mark all as read</button>
+        </form>
+    }
+</div>
+
+@if (Model.Any())
+{
+    <div class="list-group shadow-sm">
+        @foreach (var n in Model)
+        {
+            <a asp-action="Open" asp-route-id="@n.Id" class="list-group-item list-group-item-action @(n.IsRead ? "" : "notif-unread")">
+                <div class="d-flex justify-content-between">
+                    <span class="@(n.IsRead ? "" : "fw-semibold")">@n.Message</span>
+                    <small class="text-muted ms-3 text-nowrap">@UiHelper.When(n.CreatedAt)</small>
+                </div>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">You have no notifications.</div>
+}

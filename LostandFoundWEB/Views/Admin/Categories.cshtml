@@ -1,0 +1,40 @@
+@model List<CategoryRowViewModel>
+@{ ViewData["Title"] = "Categories"; }
+
+<h1 class="h3 mb-3">Item categories</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm"><div class="card-body">
+            <h5>Add category</h5>
+            <form asp-action="AddCategory" method="post" class="d-flex gap-2">
+                <input name="name" maxlength="60" class="form-control" placeholder="Category name" required />
+                <button class="btn btn-primary">Add</button>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>Items</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Name</td>
+                        <td>@c.ItemCount</td>
+                        <td class="text-end">
+                            @if (c.ItemCount == 0)
+                            {
+                                <form asp-action="DeleteCategory" asp-route-id="@c.Id" method="post" data-confirm="Delete this category?">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+Add these NuGet packages to your existing LostandFoundWEB.csproj (version 8.0.x, matching .NET 8):
+  Microsoft.AspNetCore.Identity.EntityFrameworkCore
+  Microsoft.EntityFrameworkCore.SqlServer
+  Microsoft.EntityFrameworkCore.Tools
+Do NOT replace your own .csproj file.

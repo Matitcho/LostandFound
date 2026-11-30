@@ -1,0 +1,51 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Home"; }
+
+<section class="hero p-5 mb-4 shadow">
+    <h1 class="display-5 fw-bold">Lost something on campus?</h1>
+    <p class="lead mb-4">Report lost belongings, post items you have found, and request to claim what is yours, all in one place.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Items" asp-action="ReportLost"><i class="bi bi-exclamation-circle"></i> Report lost item</a>
+        <a class="btn btn-outline-light btn-lg me-2" asp-controller="Items" asp-action="ReportFound"><i class="bi bi-box-seam"></i> Report found item</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Items" asp-action="Index"><i class="bi bi-search"></i> Browse items</a>
+    }
+    else
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Account" asp-action="Register">Create an account</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">Sign in</a>
+    }
+</section>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6"><div class="card stat-card shadow-sm"><div class="card-body">
+        <div class="display-6 text-primary">@Model.ActiveItems</div><div class="text-muted">Items waiting to be matched</div></div></div></div>
+    <div class="col-6"><div class="card stat-card shadow-sm"><div class="card-body">
+        <div class="display-6 text-success">@Model.ReturnedItems</div><div class="text-muted">Items returned to owners</div></div></div></div>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true && Model.Recent.Any())
+{
+    <h2 class="h4 mb-3">Recently reported</h2>
+    <div class="row g-3">
+        @foreach (var item in Model.Recent)
+        {
+            <div class="col-sm-6 col-lg-4"><partial name="_ItemCard" model="item" /></div>
+        }
+    </div>
+}
+else if (User.Identity?.IsAuthenticated != true)
+{
+    <h2 class="h4 mb-3">How it works</h2>
+    <div class="row g-3">
+        <div class="col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+            <i class="bi bi-1-circle fs-2 text-primary"></i><h5 class="mt-2">Report</h5>
+            <p class="mb-0 text-muted">Describe what you lost or found, add a photo, and tell us where and when.</p></div></div></div>
+        <div class="col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+            <i class="bi bi-2-circle fs-2 text-primary"></i><h5 class="mt-2">Search</h5>
+            <p class="mb-0 text-muted">Browse approved reports and filter by name, category, location or date.</p></div></div></div>
+        <div class="col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+            <i class="bi bi-3-circle fs-2 text-primary"></i><h5 class="mt-2">Claim</h5>
+            <p class="mb-0 text-muted">Submit proof of ownership. An administrator verifies it and arranges the pickup.</p></div></div></div>
+    </div>
+}

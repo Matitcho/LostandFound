@@ -1,0 +1,65 @@
+@model AdminItemListViewModel
+@{
+    ViewData["Title"] = "Manage Items";
+    var pager = new PagerViewModel(Model.Page, Model.TotalPages,
+        p => Url.Action("Items", new { Model.Query, Model.Status, Model.Type, page = p }));
+}
+
+<h1 class="h3 mb-3">Manage items</h1>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label">Search</label>
+            <input name="Query" value="@Model.Query" class="form-control" placeholder="Item, location or reporter" /></div>
+        <div class="col-md-3"><label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                <option value="">All</option>
+                @foreach (var s in Enum.GetValues<ItemStatus>())
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@UiHelper.Label(s)</option>
+                }
+            </select></div>
+        <div class="col-md-3"><label class="form-label">Type</label>
+            <select name="Type" class="form-select">
+                <option value="">All</option>
+                <option value="Lost" selected="@(Model.Type == ReportType.Lost)">Lost</option>
+                <option value="Found" selected="@(Model.Type == ReportType.Found)">Found</option>
+            </select></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+    </div>
+</form>
+
+<div class="card shadow-sm mb-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Item</th><th>Type</th><th>Category</th><th>Reported by</th><th>Submitted</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td><a asp-controller="Items" asp-action="Details" asp-route-id="@i.Id">@i.Name</a></td>
+                    <td><span class="badge @UiHelper.TypeBadge(i.ReportType)">@i.ReportType</span></td>
+                    <td>@i.Category?.Name</td>
+                    <td>@i.ReportedBy?.FullName</td>
+                    <td>@i.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                    <td><span class="badge @UiHelper.Badge(i.Status)">@UiHelper.Label(i.Status)</span></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-controller="Items" asp-action="Details" asp-route-id="@i.Id"
+                           class="btn btn-sm @(i.Status == ItemStatus.PendingReview ? "btn-warning" : "btn-outline-secondary")">
+                            @(i.Status == ItemStatus.PendingReview ? "Review" : "View")</a>
+                        <form asp-action="DeleteItem" asp-route-id="@i.Id" method="post" class="d-inline"
+                              data-confirm="Permanently delete this item and its claims?">
+                            <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No items found.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pager" model="pager" />}))" />

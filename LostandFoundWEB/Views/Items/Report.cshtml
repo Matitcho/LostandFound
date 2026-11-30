@@ -1,0 +1,82 @@
+@model ItemFormViewModel
+@{
+    var isLost = Model.ReportType == ReportType.Lost;
+    ViewData["Title"] = isLost ? "Report Lost Item" : "Report Found Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+                <p class="text-muted">
+                    @(isLost ? "Describe your item in as much detail as possible so it can be matched." 
+                             : "Describe the item without revealing details only the owner would know (for example, what is inside a bag).")
+                    Reports are visible to others after an administrator approves them.
+                </p>
+
+                <form asp-action="Report" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="ReportType" />
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g. Black Jansport backpack" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="CategoryId" class="form-label"></label>
+                            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                                <option value="0">Select...</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" rows="4" class="form-control"
+                                  placeholder="Colour, brand, size, marks, stickers, condition..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Location" class="form-label">@(isLost ? "Where did you lose it?" : "Where did you find it?")</label>
+                            <input asp-for="Location" class="form-control" placeholder="e.g. Cafeteria, Room 204, Gym" />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DateOccurred" class="form-label">@(isLost ? "Date lost" : "Date found")</label>
+                            <input asp-for="DateOccurred" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                            <span asp-validation-for="DateOccurred" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    @if (!isLost)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="StorageLocation" class="form-label"></label>
+                            <input asp-for="StorageLocation" class="form-control" placeholder="e.g. Guard house, Registrar's office" />
+                            <span asp-validation-for="StorageLocation" class="text-danger"></span>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Photo" class="form-label"></label>
+                        <input asp-for="Photo" type="file" accept="image/*" class="form-control" data-preview="#photoPreview" />
+                        <span asp-validation-for="Photo" class="text-danger"></span>
+                        <div class="form-text">JPG, PNG, GIF or WEBP, up to 5 MB.</div>
+                        <img id="photoPreview" class="d-none mt-2 rounded" style="max-height:200px" alt="Preview" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Submit report</button>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

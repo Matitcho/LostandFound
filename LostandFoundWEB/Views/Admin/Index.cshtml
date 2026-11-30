@@ -1,0 +1,109 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Admin Dashboard"; }
+@using System.Text.Json
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Administrator dashboard</h1>
+    <a asp-action="Reports" class="btn btn-outline-primary btn-sm"><i class="bi bi-download"></i> Reports &amp; exports</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Registered users</div><div class="display-6">@Model.TotalUsers</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Total reports</div><div class="display-6">@Model.TotalItems</div>
+        <div class="small text-muted">@Model.LostItems lost &middot; @Model.FoundItems found</div></div></div></div>
+    <div class="col-6 col-lg-3"><a asp-action="Items" asp-route-status="PendingReview" class="text-decoration-none">
+        <div class="card stat-card shadow-sm h-100 border-warning"><div class="card-body">
+        <div class="text-muted small">Reports to review</div><div class="display-6 text-warning">@Model.PendingItems</div></div></div></a></div>
+    <div class="col-6 col-lg-3"><a asp-action="Claims" asp-route-status="Pending" class="text-decoration-none">
+        <div class="card stat-card shadow-sm h-100 border-info"><div class="card-body">
+        <div class="text-muted small">Claims to review</div><div class="display-6 text-info">@Model.PendingClaims</div></div></div></a></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Active listings</div><div class="display-6 text-success">@Model.ApprovedItems</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Claimed / returned</div><div class="display-6 text-primary">@Model.ClaimedItems</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Rejected</div><div class="display-6 text-danger">@Model.RejectedItems</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card shadow-sm h-100"><div class="card-body">
+        <div class="text-muted small">Return rate</div><div class="display-6">@Model.ReturnRate%</div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Reports per month</strong></div>
+        <div class="card-body"><canvas id="monthChart" height="130"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Reports by category</strong></div>
+        <div class="card-body"><canvas id="categoryChart" height="200"></canvas></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between"><strong>Reports awaiting review</strong>
+                <a asp-action="Items" asp-route-status="PendingReview" class="small">View all</a></div>
+            @if (Model.RecentPending.Any())
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var i in Model.RecentPending)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold">@i.Name</span>
+                                <div class="small text-muted">@i.ReportType &middot; @i.ReportedBy?.FullName &middot; @UiHelper.When(i.CreatedAt)</div>
+                            </div>
+                            <a asp-controller="Items" asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary">Review</a>
+                        </li>
+                    }
+                </ul>
+            }
+            else { <div class="card-body text-muted">Nothing to review. 🎉</div> }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between"><strong>Claims awaiting review</strong>
+                <a asp-action="Claims" asp-route-status="Pending" class="small">View all</a></div>
+            @if (Model.RecentClaims.Any())
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var c in Model.RecentClaims)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold">@c.Item?.Name</span>
+                                <div class="small text-muted">by @c.Claimant?.FullName &middot; @UiHelper.When(c.CreatedAt)</div>
+                            </div>
+                            <a asp-action="ClaimDetails" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Review</a>
+                        </li>
+                    }
+                </ul>
+            }
+            else { <div class="card-body text-muted">No pending claims.</div> }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(JsonSerializer.Serialize(Model.MonthLabels)),
+                datasets: [
+                    { label: 'Lost', data: @Html.Raw(JsonSerializer.Serialize(Model.LostByMonth)), backgroundColor: '#dc3545' },
+                    { label: 'Found', data: @Html.Raw(JsonSerializer.Serialize(Model.FoundByMonth)), backgroundColor: '#0dcaf0' }
+                ]
+            },
+            options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(JsonSerializer.Serialize(Model.CategoryLabels)),
+                datasets: [{ data: @Html.Raw(JsonSerializer.Serialize(Model.CategoryCounts)) }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
+}
